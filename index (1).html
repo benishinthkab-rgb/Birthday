@@ -1,0 +1,288 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Birthday Surprise</title>
+
+<style>
+
+body{
+margin:0;
+font-family:Poppins, sans-serif;
+text-align:center;
+background:linear-gradient(135deg,#3b2a63,#6d5fa8,#2e2e2e);
+color:white;
+overflow-x:hidden;
+}
+
+/* balloons */
+
+.balloon{
+position:absolute;
+bottom:-120px;
+font-size:40px;
+animation:float 10s infinite;
+}
+
+@keyframes float{
+0%{transform:translateY(0);}
+100%{transform:translateY(-120vh);}
+}
+
+.b1{left:10%;animation-duration:9s;}
+.b2{left:25%;animation-duration:12s;}
+.b3{left:40%;animation-duration:10s;}
+.b4{left:60%;animation-duration:11s;}
+.b5{left:80%;animation-duration:13s;}
+
+/* sections */
+
+.section{
+display:none;
+padding-top:120px;
+min-height:100vh;
+}
+
+.active{
+display:block;
+}
+
+/* buttons */
+
+button{
+padding:12px 28px;
+font-size:16px;
+border:none;
+border-radius:30px;
+background:linear-gradient(45deg,#8e7cc3,#b4a7d6);
+color:white;
+cursor:pointer;
+margin:10px;
+transition:0.3s;
+}
+
+button:hover{
+transform:scale(1.08);
+}
+
+/* gift */
+
+.gift{
+font-size:120px;
+cursor:pointer;
+transition:0.4s;
+}
+
+.gift:hover{
+transform:scale(1.2) rotate(10deg);
+}
+
+/* cake */
+
+.cake{
+font-size:120px;
+cursor:pointer;
+transition:0.4s;
+}
+
+.cake:hover{
+transform:scale(1.1);
+}
+
+/* nickname */
+
+.nickname{
+font-size:32px;
+margin-top:20px;
+color:#d9d2ff;
+font-weight:bold;
+}
+
+/* birthday text */
+
+.birthdayText{
+font-size:36px;
+margin-top:20px;
+color:#e6ddff;
+font-weight:bold;
+}
+
+/* typing */
+
+.typing{
+font-size:22px;
+max-width:520px;
+margin:auto;
+margin-top:30px;
+line-height:1.6;
+}
+
+/* confetti */
+
+#confetti{
+position:fixed;
+top:0;
+left:0;
+width:100%;
+height:100%;
+pointer-events:none;
+overflow:hidden;
+}
+
+.confetti-piece{
+position:absolute;
+width:8px;
+height:12px;
+background:#d6c6ff;
+top:-10px;
+animation:fall 3s linear forwards;
+}
+
+.confetti-piece:nth-child(2n){ background:#ffffff; }
+.confetti-piece:nth-child(3n){ background:#b8a9ff; }
+
+@keyframes fall{
+0%{ transform:translateY(0) rotate(0deg); opacity:1; }
+100%{ transform:translateY(100vh) rotate(360deg); opacity:0; }
+}
+
+</style>
+
+</head>
+
+<body onclick="playMusicOnce()">
+
+<audio id="bgMusic" loop>
+<source src="https://cdn.pixabay.com/download/audio/2022/03/15/audio_7d4f2a7e77.mp3" type="audio/mpeg">
+</audio>
+
+<!-- Balloons -->
+<div class="balloon b1">🎈</div>
+<div class="balloon b2">🎈</div>
+<div class="balloon b3">🎈</div>
+<div class="balloon b4">🎈</div>
+<div class="balloon b5">🎈</div>
+
+<!-- SECTION 1 -->
+<div class="section active" id="s1">
+<h2>You received a mysterious gift 🎁</h2>
+<div class="gift" onclick="openGift()">🎁</div>
+<p id="giftText"></p>
+</div>
+
+<!-- SECTION 2 -->
+<div class="section" id="s2">
+<h2>Are you ready for the surprise? 🎉</h2>
+<button onclick="next(3)">YES</button>
+<button onclick="next(3)">NO (but still yes)</button>
+</div>
+
+<!-- SECTION 3 -->
+<div class="section" id="s3">
+<h1>🎉 SURPRISE 🎉</h1>
+<p>Today is not just another day... today is the day the world got lucky because Hamza was born.</p>
+<p>A day full of smiles, cake, happiness and unforgettable moments.</p>
+<p>So forget everything else and just celebrate like a legend.</p>
+<button onclick="next(4)">Continue</button>
+</div>
+
+<!-- CAKE -->
+<div class="section" id="s4">
+<h2>Click the cake to cut it 🎂</h2>
+<div class="cake" onclick="cutCake(this)">🎂</div>
+<div id="cakeMessage" class="birthdayText"></div>
+<p id="funny"></p>
+<button onclick="next(5)">Continue</button>
+</div>
+
+<!-- NICKNAME -->
+<div class="section" id="s5">
+<h2>Do you want a nickname? 🤔</h2>
+<button onclick="showNickname()">YES</button>
+<button onclick="tryAgain()">NO</button>
+<div id="nickname" class="nickname"></div>
+</div>
+
+<!-- FINAL -->
+<div class="section" id="s6">
+<h1 style="font-size:48px;color:#e6ddff">🎉 HAPPY BIRTHDAY HAMZA 🎉</h1>
+<div id="typingText" class="typing"></div>
+</div>
+
+<div id="confetti"></div>
+
+<script>
+
+let musicPlayed=false;
+
+function playMusicOnce(){
+if(!musicPlayed){
+document.getElementById("bgMusic").play();
+musicPlayed=true;
+}
+}
+
+function next(n){
+document.querySelectorAll(".section").forEach(s=>s.classList.remove("active"));
+document.getElementById("s"+n).classList.add("active");
+
+if(n===6){
+document.getElementById("typingText").innerHTML="";
+startTyping();
+}
+}
+
+function openGift(){
+document.getElementById("giftText").innerText="Opening gift...";
+setTimeout(()=>next(2),1000);
+}
+
+function cutCake(cake){
+cake.style.transform="scale(0.9) rotate(-5deg)";
+document.getElementById("cakeMessage").innerText="🎉 Happy Birthday Hamza 🎉";
+document.getElementById("funny").innerText="Breaking News: Hamza just leveled up 😎";
+launchConfetti();
+}
+
+function showNickname(){
+document.getElementById("nickname").innerText="😎 The Chill Guy 😎";
+setTimeout(()=>next(6),2000);
+}
+
+function tryAgain(){
+document.getElementById("nickname").innerText="😏 Try again... only YES works";
+}
+
+function launchConfetti(){
+let container=document.getElementById("confetti");
+
+for(let i=0;i<50;i++){
+let piece=document.createElement("div");
+piece.classList.add("confetti-piece");
+piece.style.left=Math.random()*100+"%";
+piece.style.animationDelay=Math.random()+"s";
+container.appendChild(piece);
+setTimeout(()=>piece.remove(),3000);
+}
+}
+
+function startTyping(){
+let text="Another year, another level unlocked 🎉 Stay happy, stay shining,🎂 ";
+let i=0;
+
+function type(){
+if(i<text.length){
+document.getElementById("typingText").innerHTML+=text.charAt(i);
+i++;
+setTimeout(type,40);
+}
+}
+
+type();
+}
+
+</script>
+
+</body>
+</html>
